@@ -1,0 +1,12 @@
+{
+  "name": "profile-stats",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/generate.mjs",
+    "demo": "node scripts/generate.mjs --demo",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "username": "amarjeetmaurya",
+  "contributions": 456,
+  "stars": 45,
+  "pullRequests": 12,
+  "streak": { "days": 3, "capped": false },
+  "peakStreak": 3,
+  "languages": [
+    { "name": "TypeScript", "bytes": 7200 },
+    { "name": "JavaScript", "bytes": 2800 }
+  ],
+  "updatedAt": "2026-12-24T20:47:00.000Z",
+  "year": 2026
+}

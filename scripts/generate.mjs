@@ -1,0 +1,36 @@
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fetchStats } from './github.mjs';
+import { renderSvg, renderIndex } from './render.mjs';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+async function main() {
+  const args = process.argv.slice(2);
+  if (args.some(arg => arg !== '--demo')) throw new Error('Usage: node scripts/generate.mjs [--demo]');
+  const demo = args.includes('--demo');
+  if (demo && process.env.GITHUB_ACTIONS === 'true') throw new Error('Sample data must not be published by GitHub Actions.');
+  const config = JSON.parse(await readFile(resolve(root, 'config.json'), 'utf8'));
+  const username = process.env.PROFILE_USERNAME || config.username;
+  if (typeof username !== 'string' || !/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(username)) throw new Error('Invalid GitHub username.');
+  const out = resolve(root, 'dist');
+  const stats = demo
+    ? JSON.parse(await readFile(resolve(root, 'test/fixture.json'), 'utf8'))
+    : await fetchStats(username, process.env.GH_TOKEN || process.env.GITHUB_TOKEN);
+  // Finish fetching and rendering before any publishable files are written.
+  const files = {
+    'metrics-dark.svg': renderSvg(stats, 'dark', demo),
+    'metrics-light.svg': renderSvg(stats, 'light', demo),
+    'stats.json': JSON.stringify({ ...stats, sample: demo }, null, 2) + '\n',
+    'index.html': renderIndex(stats, demo)
+  };
+  await mkdir(out, { recursive: true });
+  await Promise.all(Object.entries(files).map(([name, content]) => writeFile(resolve(out, name), content)));
+  console.log(`Generated ${demo ? 'SAMPLE' : 'live'} stats for ${stats.username} in dist/`);
+}
+
+main().catch(error => {
+  console.error(`Generation failed: ${error.message}`);
+  process.exitCode = 1;
+});
