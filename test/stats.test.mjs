@@ -2,9 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fetchStats, currentStreak, longestStreak, summarize } from '../scripts/github.mjs';
-import { escapeXml, renderSvg } from '../scripts/render.mjs';
+import { escapeXml, renderSvg, renderHero } from '../scripts/render.mjs';
 
 const fixture = JSON.parse(await readFile(new URL('./fixture.json', import.meta.url), 'utf8'));
+const profiles = Object.fromEntries(await Promise.all(['dark', 'light'].map(async theme => [
+  theme, await readFile(new URL(`../assets/profile-${theme}.svg`, import.meta.url), 'utf8')
+])));
 const day = (date, contributionCount) => ({ date, contributionCount });
 const repo = (stars, languages) => ({
   name: 'example', stargazerCount: stars,
@@ -194,4 +197,19 @@ test('does not invent the TS/JS group when only one language is selected', () =>
   ] };
   assert.match(renderSvg(stats), />TS · PY · C\+\+ \(90%\)<\/text>/);
   assert.match(renderSvg({ ...stats, languages: [{ name: 'Python', bytes: 50 }] }), />PY \(100%\)<\/text>/);
+});
+
+test('desktop hero holds all three columns in one scalable image', () => {
+  for (const theme of ['dark', 'light']) {
+    const hero = renderHero(profiles[theme], renderSvg(fixture, theme));
+    assert.match(hero, /width="860" height="196" viewBox="0 0 860 196"/);
+    assert.match(hero, /<svg x="560" y="0"/);
+    assert.match(hero, /TS · Node · React/);
+    assert.match(hero, /GenAI · DevOps/);
+    assert.match(hero, />Contributions \(2026\)<\/text>/);
+    assert.match(hero, />Peak<\/text>/);
+    assert.equal((hero.match(/github metrics/g) ?? []).length, 1);
+    assert.doesNotMatch(hero, /href="https?:\/\//);
+  }
+  assert.throws(() => renderHero('<svg></svg>', renderSvg(fixture)), /560 × 196/);
 });

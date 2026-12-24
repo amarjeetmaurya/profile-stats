@@ -2,7 +2,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fetchStats } from './github.mjs';
-import { renderSvg, renderIndex } from './render.mjs';
+import { renderSvg, renderHero, renderIndex } from './render.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -25,6 +25,10 @@ async function main() {
     'stats.json': JSON.stringify({ ...stats, sample: demo }, null, 2) + '\n',
     'index.html': renderIndex(stats, demo)
   };
+  for (const theme of ['dark', 'light']) {
+    const profile = await readFile(resolve(root, `assets/profile-${theme}.svg`), 'utf8');
+    files[`hero-${theme}.svg`] = renderHero(profile, files[`metrics-${theme}.svg`]);
+  }
   await mkdir(out, { recursive: true });
   await Promise.all(Object.entries(files).map(([name, content]) => writeFile(resolve(out, name), content)));
   console.log(`Generated ${demo ? 'SAMPLE' : 'live'} stats for ${stats.username} in dist/`);

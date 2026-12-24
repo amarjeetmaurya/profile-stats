@@ -69,6 +69,21 @@ ${rows.map(([label, value, y]) => label === 'Streak'
 `;
 }
 
+export function renderHero(profileSvg, metricsSvg) {
+  const dimensions = 'width="560" height="196" viewBox="0 0 560 196"';
+  if (!profileSvg.includes(dimensions) || !profileSvg.trimEnd().endsWith('</svg>')) {
+    throw new Error('Profile template must be a 560 × 196 SVG.');
+  }
+  if (!metricsSvg.startsWith('<svg ') || !metricsSvg.trimEnd().endsWith('</svg>')) {
+    throw new Error('Metrics must be an SVG.');
+  }
+  // Inline the metrics into one SVG: external SVG image references do not work
+  // reliably in GitHub embeds, and separate HTML images can wrap independently.
+  const profile = profileSvg.replace(dimensions, 'width="860" height="196" viewBox="0 0 860 196"').trimEnd();
+  const metrics = metricsSvg.replace('<svg ', '<svg x="560" y="0" ');
+  return `${profile.slice(0, -6)}\n${metrics}\n</svg>\n`;
+}
+
 export function renderIndex(stats, demo = false) {
   const name = escapeXml(stats.username);
   return `<!doctype html>
@@ -77,6 +92,9 @@ export function renderIndex(stats, demo = false) {
 <body><h1>${name} · GitHub metrics</h1>${demo ? '<p>Sample data for local preview. These are not live statistics.</p>' : ''}
 <section><img src="metrics-dark.svg" width="300" height="196" alt="GitHub metrics, dark theme"><img class="light" src="metrics-light.svg" width="300" height="196" alt="GitHub metrics, light theme"></section>
 <p><a href="metrics-dark.svg">Dark SVG</a> · <a href="metrics-light.svg">Light SVG</a> · <a href="stats.json">Public data</a></p>
+<h2>Desktop profile hero</h2>
+<picture><source media="(prefers-color-scheme: dark)" srcset="hero-dark.svg"><img src="hero-light.svg" width="860" style="max-width:100%;height:auto" alt="Amarjeet's profile and GitHub metrics in one row"></picture>
+<p><a href="hero-dark.svg">Dark hero SVG</a> · <a href="hero-light.svg">Light hero SVG</a></p>
 <p><small>Updated ${escapeXml(stats.updatedAt)}. Nightly refresh; API and image caches can delay updates.</small></p>
 <p>Contributions: January 1 through the latest refresh in the displayed year, resetting on the first refresh of each new year. Streaks continue across year boundaries. Stars and languages: owned public non-fork repositories. Pull requests: authored public PRs. Streak: current GitHub contribution streak in UTC, allowing today to remain unfinished; a + means the available history limits the result. Peak: longest streak within the fetched past-year window, not an all-time record. Both values use d for days. Top language lists up to three languages ranked by code bytes, grouping TypeScript and JavaScript as TS/JS when both are selected. The percentage is the displayed languages' combined share of all repository code bytes, not coding time.</p>
 </body></html>\n`;
