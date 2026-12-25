@@ -42,7 +42,7 @@ export function renderSvg(stats, theme = 'dark', demo = false) {
   ];
   const date = stats.updatedAt.slice(0, 10);
   const description = `Public GitHub stats for ${stats.username}. Total contributions in ${stats.year} from January 1 to the latest refresh; stars and languages from owned public non-fork repositories; authored pull requests; current streak ${stats.streak.days} days, peak streak ${stats.peakStreak} days in the fetched past-year window, using UTC dates. Updated ${stats.updatedAt}.${demo ? ' SAMPLE DATA, not live stats.' : ''}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="196" viewBox="0 0 300 196" fill="none" role="img" aria-labelledby="title description">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="182" viewBox="0 0 300 182" fill="none" role="img" aria-labelledby="title description">
   <title id="title">${demo ? 'Sample ' : ''}GitHub metrics — ${escapeXml(stats.username)}</title>
   <desc id="description">${escapeXml(description)}</desc>
   <style>
@@ -69,19 +69,31 @@ ${rows.map(([label, value, y]) => label === 'Streak'
 `;
 }
 
-export function renderHero(profileSvg, metricsSvg) {
-  const dimensions = 'width="560" height="196" viewBox="0 0 560 196"';
+export function renderHero(profileSvg, metricsSvg, { views = null, theme = 'dark' } = {}) {
+  const dimensions = 'width="560" height="182" viewBox="0 0 560 182"';
   if (!profileSvg.includes(dimensions) || !profileSvg.trimEnd().endsWith('</svg>')) {
-    throw new Error('Profile template must be a 560 × 196 SVG.');
+    throw new Error('Profile template must be a 560 × 182 SVG.');
   }
   if (!metricsSvg.startsWith('<svg ') || !metricsSvg.trimEnd().endsWith('</svg>')) {
     throw new Error('Metrics must be an SVG.');
   }
   // Inline the metrics into one SVG: external SVG image references do not work
   // reliably in GitHub embeds, and separate HTML images can wrap independently.
-  const profile = profileSvg.replace(dimensions, 'width="860" height="196" viewBox="0 0 860 196"').trimEnd();
+  const profile = profileSvg.replace(dimensions, 'width="860" height="182" viewBox="0 0 860 182"').trimEnd();
   const metrics = metricsSvg.replace('<svg ', '<svg x="560" y="0" ');
-  return `${profile.slice(0, -6)}\n${metrics}\n</svg>\n`;
+  let viewsPill = '';
+  if (Number.isSafeInteger(views) && views >= 0) {
+    const formatted = new Intl.NumberFormat('en-US').format(views);
+    const labelW = 22;
+    const countW = Math.max(36, Math.round(formatted.length * 5.8 + 12));
+    viewsPill = `  <g shape-rendering="crispEdges">
+    <rect x="26" y="163" width="${labelW}" height="18" fill="#555555" />
+    <rect x="${26 + labelW}" y="163" width="${countW}" height="18" fill="#52525b" />
+  </g>
+  <g transform="translate(31 166) scale(0.5)" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></g>
+  <text x="${26 + labelW + countW / 2}" y="175.2" text-anchor="middle" style="font-family: Verdana, Geneva, 'DejaVu Sans', sans-serif; font-size: 9.5px; fill: #ffffff;">${formatted}</text>\n`;
+  }
+  return `${profile.slice(0, -6)}\n${viewsPill}${metrics}\n</svg>\n`;
 }
 
 export function renderIndex(stats, demo = false) {
@@ -90,7 +102,7 @@ export function renderIndex(stats, demo = false) {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} · GitHub metrics</title>
 <style>body{font:16px system-ui;max-width:720px;margin:60px auto;padding:0 24px;background:#181a1b;color:#e6edf3}a{color:#9acaff}section{display:flex;flex-wrap:wrap;gap:16px}.light{background:#fff;border-radius:8px}code{overflow-wrap:anywhere}small{color:#8b949e}</style></head>
 <body><h1>${name} · GitHub metrics</h1>${demo ? '<p>Sample data for local preview. These are not live statistics.</p>' : ''}
-<section><img src="metrics-dark.svg" width="300" height="196" alt="GitHub metrics, dark theme"><img class="light" src="metrics-light.svg" width="300" height="196" alt="GitHub metrics, light theme"></section>
+<section><img src="metrics-dark.svg" width="300" height="182" alt="GitHub metrics, dark theme"><img class="light" src="metrics-light.svg" width="300" height="182" alt="GitHub metrics, light theme"></section>
 <p><a href="metrics-dark.svg">Dark SVG</a> · <a href="metrics-light.svg">Light SVG</a> · <a href="stats.json">Public data</a></p>
 <h2>Desktop profile hero</h2>
 <picture><source media="(prefers-color-scheme: dark)" srcset="hero-dark.svg"><img src="hero-light.svg" width="860" style="max-width:100%;height:auto" alt="Amarjeet's profile and GitHub metrics in one row"></picture>

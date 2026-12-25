@@ -53,7 +53,7 @@ test('streak and peak share one row with two monochrome flames and unchanged dim
   const stats = { ...fixture, streak: { days: 43, capped: false }, peakStreak: 54 };
   for (const theme of ['dark', 'light']) {
     const svg = renderSvg(stats, theme);
-    assert.match(svg, /width="300" height="196" viewBox="0 0 300 196"/);
+    assert.match(svg, /width="300" height="182" viewBox="0 0 300 182"/);
     assert.match(svg, /x="18" y="125" class="label">Streak/);
     assert.match(svg, /x="160" y="125" class="label">Peak/);
     assert.match(svg, />43d<\/text>/);
@@ -202,7 +202,7 @@ test('does not invent the TS/JS group when only one language is selected', () =>
 test('desktop hero holds all three columns in one scalable image', () => {
   for (const theme of ['dark', 'light']) {
     const hero = renderHero(profiles[theme], renderSvg(fixture, theme));
-    assert.match(hero, /width="860" height="196" viewBox="0 0 860 196"/);
+    assert.match(hero, /width="860" height="182" viewBox="0 0 860 182"/);
     assert.match(hero, /<svg x="560" y="0"/);
     assert.match(hero, /TS\s*·\s*Node\s*·\s*React\s*·\s*Postgres/);
     assert.match(hero, /GenAI · DevOps/);
@@ -211,5 +211,5 @@ test('desktop hero holds all three columns in one scalable image', () => {
     assert.equal((hero.match(/github metrics/g) ?? []).length, 1);
     assert.doesNotMatch(hero, /href="https?:\/\//);
   }
-  assert.throws(() => renderHero('<svg></svg>', renderSvg(fixture)), /560 × 196/);
+  assert.throws(() => renderHero('<svg></svg>', renderSvg(fixture)), /560 × 182/);
 });
