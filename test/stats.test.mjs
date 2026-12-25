@@ -204,7 +204,7 @@ test('desktop hero holds all three columns in one scalable image', () => {
     const hero = renderHero(profiles[theme], renderSvg(fixture, theme));
     assert.match(hero, /width="860" height="196" viewBox="0 0 860 196"/);
     assert.match(hero, /<svg x="560" y="0"/);
-    assert.match(hero, /TS · Node · React/);
+    assert.match(hero, /TS\s*·\s*Node\s*·\s*React\s*·\s*Postgres/);
     assert.match(hero, /GenAI · DevOps/);
     assert.match(hero, />Contributions \(2026\)<\/text>/);
     assert.match(hero, />Peak<\/text>/);

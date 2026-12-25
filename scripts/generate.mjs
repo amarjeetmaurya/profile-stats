@@ -28,6 +28,7 @@ async function main() {
   for (const theme of ['dark', 'light']) {
     const profile = await readFile(resolve(root, `assets/profile-${theme}.svg`), 'utf8');
     files[`hero-${theme}.svg`] = renderHero(profile, files[`metrics-${theme}.svg`]);
+    files[`hero-mobile-${theme}.svg`] = await readFile(resolve(root, `assets/hero-mobile-${theme}.svg`), 'utf8');
   }
   await mkdir(out, { recursive: true });
   await Promise.all(Object.entries(files).map(([name, content]) => writeFile(resolve(out, name), content)));

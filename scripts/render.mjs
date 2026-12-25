@@ -95,6 +95,9 @@ export function renderIndex(stats, demo = false) {
 <h2>Desktop profile hero</h2>
 <picture><source media="(prefers-color-scheme: dark)" srcset="hero-dark.svg"><img src="hero-light.svg" width="860" style="max-width:100%;height:auto" alt="Amarjeet's profile and GitHub metrics in one row"></picture>
 <p><a href="hero-dark.svg">Dark hero SVG</a> · <a href="hero-light.svg">Light hero SVG</a></p>
+<h2>Mobile profile hero</h2>
+<picture><source media="(prefers-color-scheme: dark)" srcset="hero-mobile-dark.svg"><img src="hero-mobile-light.svg" width="470" style="max-width:100%;height:auto" alt="Amarjeet's mobile profile without GitHub metrics"></picture>
+<p><a href="hero-mobile-dark.svg">Dark mobile SVG</a> · <a href="hero-mobile-light.svg">Light mobile SVG</a></p>
 <p><small>Updated ${escapeXml(stats.updatedAt)}. Nightly refresh; API and image caches can delay updates.</small></p>
 <p>Contributions: January 1 through the latest refresh in the displayed year, resetting on the first refresh of each new year. Streaks continue across year boundaries. Stars and languages: owned public non-fork repositories. Pull requests: authored public PRs. Streak: current GitHub contribution streak in UTC, allowing today to remain unfinished; a + means the available history limits the result. Peak: longest streak within the fetched past-year window, not an all-time record. Both values use d for days. Top language lists up to three languages ranked by code bytes, grouping TypeScript and JavaScript as TS/JS when both are selected. The percentage is the displayed languages' combined share of all repository code bytes, not coding time.</p>
 </body></html>\n`;
